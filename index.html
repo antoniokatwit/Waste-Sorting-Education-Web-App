@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sort It Right — Waste Sorting Education</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────────── -->
+<header class="header">
+  <div class="logo">
+    <div class="logo__icon">♻</div>
+    Sort It Right
+  </div>
+  <nav class="nav">
+    <button class="nav__btn nav__btn--active" data-page="home">Home</button>
+    <button class="nav__btn" data-page="game">🎮 Game</button>
+    <button class="nav__btn" data-page="search">🔍 Search</button>
+    <button class="nav__btn" data-page="about">About</button>
+  </nav>
+</header>
+
+<!-- ── TOAST ──────────────────────────────────────────────── -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ════════════════════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-home" class="page page--active">
+
+  <div class="hero">
+    <h1 class="hero__title">Trash is <span>confusing.</span><br>Let's fix that.</h1>
+    <p class="hero__sub">Sort It Right teaches proper waste disposal through an interactive game and a searchable database. Because doing the right thing should be easy.</p>
+    <div class="hero__btns">
+      <button class="btn btn--primary" data-goto="game">🎮 Play the Sorting Game</button>
+      <button class="btn btn--ghost"   data-goto="search">🔍 Search Items</button>
+    </div>
+  </div>
+
+  <div class="cats-strip" id="cats-strip">
+    <div class="cat-pill cat-pill--recycle">♻️ Recycling</div>
+    <div class="cat-pill cat-pill--compost">🌱 Compost</div>
+    <div class="cat-pill cat-pill--landfill">🗑️ Landfill</div>
+    <div class="cat-pill cat-pill--hazard">⚠️ Hazardous</div>
+  </div>
+
+  <div class="container">
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="feature-card__icon">🎮</span>
+        <div class="feature-card__title">Sorting Game</div>
+        <div class="feature-card__desc">Click the right bin for each item. Race through 20 items and build your streak — each round is randomised from the database.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon">🔍</span>
+        <div class="feature-card__title">Item Database</div>
+        <div class="feature-card__desc">Search any item and find out exactly where it goes — and why. Campus-specific notes included where relevant.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon">📍</span>
+        <div class="feature-card__title">Campus Focused</div>
+        <div class="feature-card__desc">Built for Wentworth students. Items and tips are grounded in real mis-sorting data from COF campuses.</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-card__icon">📱</span>
+        <div class="feature-card__title">Mobile Friendly</div>
+        <div class="feature-card__desc">Scan the QR code stickers on campus waste bins and learn on the spot — works on any device, no app download needed.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     GAME PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-game" class="page">
+  <div class="container">
+
+    <div class="game-header">
+      <div>
+        <div class="section-title">Sorting Game</div>
+        <div class="section-sub" style="margin-bottom:0">Click the correct bin for each item</div>
+      </div>
+      <div class="game-stats">
+        <div class="stat-box stat-box--score">
+          <div class="stat-box__num"  id="g-score">0</div>
+          <div class="stat-box__label">Score</div>
+        </div>
+        <div class="stat-box stat-box--streak">
+          <div class="stat-box__num"  id="g-streak">0</div>
+          <div class="stat-box__label">Streak 🔥</div>
+        </div>
+        <div class="stat-box stat-box--remaining">
+          <div class="stat-box__num"  id="g-remaining">20</div>
+          <div class="stat-box__label">Left</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-bar__fill" id="g-progress" style="width:0%"></div>
+    </div>
+
+    <!-- Active round -->
+    <div id="game-active">
+      <div class="game-item-area">
+        <span class="game-item__icon" id="g-icon">♻️</span>
+        <div class="game-item__name"  id="g-name">Loading…</div>
+        <div class="game-item__hint"  id="g-hint">Where does this go?</div>
+      </div>
+
+      <div class="bins-grid">
+        <div class="bin bin--recycle"  id="bin-recycle"  onclick="sortItem('recycle')">
+          <span class="bin__emoji">♻️</span>
+          <span class="bin__label">Recycling</span>
+        </div>
+        <div class="bin bin--compost"  id="bin-compost"  onclick="sortItem('compost')">
+          <span class="bin__emoji">🌱</span>
+          <span class="bin__label">Compost</span>
+        </div>
+        <div class="bin bin--landfill" id="bin-landfill" onclick="sortItem('landfill')">
+          <span class="bin__emoji">🗑️</span>
+          <span class="bin__label">Landfill</span>
+        </div>
+        <div class="bin bin--hazard"   id="bin-hazard"   onclick="sortItem('hazard')">
+          <span class="bin__emoji">⚠️</span>
+          <span class="bin__label">Hazardous</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game over screen -->
+    <div id="game-over" style="display:none">
+      <div class="game-over">
+        <span class="game-over__emoji" id="go-emoji">🎉</span>
+        <h2 class="game-over__title">Round Complete!</h2>
+        <div class="score-big" id="go-score">0/20</div>
+        <div class="result-grade" id="go-grade"></div>
+        <div class="result-msg"   id="go-msg"></div>
+
+        <div class="result-breakdown">
+          <div class="breakdown-item">
+            <div class="breakdown-item__num breakdown-item__num--green" id="go-correct">0</div>
+            <div class="breakdown-item__label">Correct</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-item__num breakdown-item__num--red" id="go-wrong">0</div>
+            <div class="breakdown-item__label">Wrong</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-item__num" id="go-pct" style="color:var(--green-mid)">0%</div>
+            <div class="breakdown-item__label">Accuracy</div>
+          </div>
+        </div>
+
+        <div class="missed-list" id="go-missed-section" style="display:none">
+          <p style="font-family:var(--font-display);font-size:1rem;margin-bottom:10px">Items you missed:</p>
+          <div id="go-missed-list"></div>
+        </div>
+
+        <button class="btn btn--green" onclick="startGame()" style="margin:6px">🔄 Play Again</button>
+        <button class="btn btn--blue"  data-goto="search"    style="margin:6px">🔍 Search Items</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SEARCH PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-search" class="page">
+  <div class="container">
+    <div class="section-title">Item Database</div>
+    <p class="section-sub">Search any item to find out where it goes — and why.</p>
+
+    <div class="search-wrap">
+      <span class="search-wrap__icon">🔍</span>
+      <input
+        type="text"
+        class="search-input"
+        id="search-input"
+        placeholder="Search items (e.g. pizza box, batteries, egg carton…)"
+        oninput="onSearch()"
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn filter-btn--all active"     data-filter="all"      onclick="setFilter('all', this)">All Items</button>
+      <button class="filter-btn filter-btn--recycle"        data-filter="recycle"  onclick="setFilter('recycle', this)">♻️ Recycling</button>
+      <button class="filter-btn filter-btn--compost"        data-filter="compost"  onclick="setFilter('compost', this)">🌱 Compost</button>
+      <button class="filter-btn filter-btn--landfill"       data-filter="landfill" onclick="setFilter('landfill', this)">🗑️ Landfill</button>
+      <button class="filter-btn filter-btn--hazard"         data-filter="hazard"   onclick="setFilter('hazard', this)">⚠️ Hazardous</button>
+    </div>
+
+    <div class="items-count" id="items-count"></div>
+    <div class="items-grid"  id="items-grid">
+      <div class="loading">Loading items…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     ABOUT PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="container">
+    <div class="section-title">About Sort It Right</div>
+    <p class="section-sub">A student-led sustainability project at Wentworth Institute of Technology.</p>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>🌍 The Problem</h3>
+        <p>Improper waste disposal is a persistent challenge everywhere — not just on campus. Some people genuinely don't know where things go. Others simply don't think about it. Either way, recyclables end up in landfill, compostables get trashed, and hazardous items are tossed without care.</p>
+      </div>
+      <div class="about-card">
+        <h3>💡 The Solution</h3>
+        <p>Sort It Right makes learning proper waste disposal approachable, interactive, and actually fun. A sorting game and a searchable database help students build real habits — not just memorise rules.</p>
+        <p style="margin-top:10px">QR code stickers placed directly on campus waste bins connect the physical sorting moment to this app in real time.</p>
+      </div>
+      <div class="about-card">
+        <h3>🗂️ Waste Categories</h3>
+        <div>
+          <div class="cat-row"><div class="cat-dot cat-dot--recycle"></div><div><strong style="font-size:.85rem">Recycling</strong><br><span style="font-size:.8rem;color:var(--text-muted)">Clean, dry paper, cardboard, metal, glass, plastics #1–2</span></div></div>
+          <div class="cat-row"><div class="cat-dot cat-dot--compost"></div><div><strong style="font-size:.85rem">Compost</strong><br><span style="font-size:.8rem;color:var(--text-muted)">Food scraps, yard waste, soiled paper and cardboard</span></div></div>
+          <div class="cat-row"><div class="cat-dot cat-dot--landfill"></div><div><strong style="font-size:.85rem">Landfill</strong><br><span style="font-size:.8rem;color:var(--text-muted)">Items that cannot be recycled or composted</span></div></div>
+          <div class="cat-row"><div class="cat-dot cat-dot--hazard"></div><div><strong style="font-size:.85rem">Hazardous</strong><br><span style="font-size:.8rem;color:var(--text-muted)">Batteries, electronics, chemicals — special drop-off required</span></div></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3>🏫 Project Info</h3>
+        <ul>
+          <li>COF Center for Sustainability &amp; Environment Mini-Grant 2025–26</li>
+          <li>Presented at the 20th Annual Muddy River Symposium, April 7, 2026</li>
+          <li>Faculty Advisor: Prof. Cynthia Williams, Wentworth</li>
+          <li>Database built from campus waste audits and student surveys</li>
+          <li>Backend: Python (Flask) + SQLite</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="about-credit">
+      <strong>Kristine Candy Antonio</strong> · Wentworth Institute of Technology · <strong>antoniok@wit.edu</strong><br>
+      COF Center for Sustainability &amp; the Environment · Mini-Grant Program 2025–26
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ──────────────────────────────────────────────── -->
+<footer class="footer">
+  Sort It Right · COF Center for Sustainability &amp; the Environment · Wentworth Institute of Technology · 2026
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+const PAGES = ['home', 'game', 'search', 'about'];
+
+function goTo(page) {
+  PAGES.forEach(p => {
+    document.getElementById('page-' + p).classList.toggle('page--active', p === page);
+  });
+  document.querySelectorAll('.nav__btn').forEach(b => {
+    b.classList.toggle('nav__btn--active', b.dataset.page === page);
+  });
+  if (page === 'search') fetchAndRender();
+  if (page === 'game')   startGame();
+  window.scrollTo(0, 0);
+}
+
+// wire up all nav buttons and data-goto buttons
+document.querySelectorAll('[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => goTo(btn.dataset.page));
+});
+document.querySelectorAll('[data-goto]').forEach(btn => {
+  btn.addEventListener('click', () => goTo(btn.dataset.goto));
+});
+
+// ══════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════
+let _toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast toast--${type} toast--visible`;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('toast--visible'), 2400);
+}
+
+// ══════════════════════════════════════════════════════════
+// GAME
+// ══════════════════════════════════════════════════════════
+let gQueue = [], gIdx = 0, gScore = 0, gStreak = 0, gWrong = 0, gMissed = [], gLocked = false;
+const GAME_COUNT = 20;
+
+async function startGame() {
+  // fetch random items from the backend
+  const res = await fetch(`/api/game/random?count=${GAME_COUNT}`);
+  gQueue   = await res.json();
+  gIdx     = 0; gScore = 0; gStreak = 0; gWrong = 0; gMissed = []; gLocked = false;
+  document.getElementById('game-active').style.display = '';
+  document.getElementById('game-over').style.display   = 'none';
+  updateStats();
+  showItem();
+}
+
+function showItem() {
+  if (gIdx >= gQueue.length) { endGame(); return; }
+  const item = gQueue[gIdx];
+  const iconEl = document.getElementById('g-icon');
+  iconEl.textContent = item.icon;
+  iconEl.style.animation = 'none';
+  void iconEl.offsetWidth;          // reflow to restart animation
+  iconEl.style.animation = '';
+  document.getElementById('g-name').textContent = item.name;
+  document.getElementById('g-hint').textContent = 'Where does this go?';
+  gLocked = false;
+  document.querySelectorAll('.bin').forEach(b => b.style.pointerEvents = '');
+}
+
+function sortItem(binType) {
+  if (gLocked) return;
+  gLocked = true;
+  document.querySelectorAll('.bin').forEach(b => b.style.pointerEvents = 'none');
+
+  const item    = gQueue[gIdx];
+  const correct = binType === item.category;
+  const bin     = document.getElementById('bin-' + binType);
+
+  if (correct) {
+    gScore++; gStreak++;
+    bin.classList.add('bin--anim-correct');
+    showToast('✅ Correct! ' + item.tip, 'correct');
+  } else {
+    gStreak = 0; gWrong++;
+    bin.classList.add('bin--anim-wrong');
+    document.getElementById('bin-' + item.category).classList.add('bin--anim-correct');
+    gMissed.push({ name: item.name, icon: item.icon, yours: binType, right: item.category });
+    showToast('❌ Goes in ' + cap(item.category) + '. ' + item.tip, 'wrong');
+  }
+
+  setTimeout(() => {
+    document.querySelectorAll('.bin').forEach(b => b.classList.remove('bin--anim-correct', 'bin--anim-wrong'));
+    gIdx++;
+    updateStats();
+    showItem();
+  }, 1500);
+}
+
+function updateStats() {
+  document.getElementById('g-score').textContent     = gScore;
+  document.getElementById('g-streak').textContent    = gStreak;
+  document.getElementById('g-remaining').textContent = Math.max(0, GAME_COUNT - gIdx);
+  document.getElementById('g-progress').style.width  = Math.round(gIdx / GAME_COUNT * 100) + '%';
+}
+
+function endGame() {
+  document.getElementById('game-active').style.display = 'none';
+  document.getElementById('game-over').style.display   = '';
+
+  const pct     = Math.round(gScore / GAME_COUNT * 100);
+  const scoreEl = document.getElementById('go-score');
+  scoreEl.textContent = gScore + '/' + GAME_COUNT;
+  scoreEl.className   = 'score-big score-big--' + (pct >= 80 ? 'great' : pct >= 55 ? 'ok' : 'low');
+
+  let grade, msg, emoji;
+  if (pct === 100)    { grade = 'Perfect Score!';    msg = 'You are a waste sorting master! 🌎'; emoji = '🏆'; }
+  else if (pct >= 80) { grade = 'Waste Wizard!';     msg = 'Amazing — almost perfect!';          emoji = '🎉'; }
+  else if (pct >= 60) { grade = 'Solid Sorter';      msg = 'Good work! Review the items below.'; emoji = '👍'; }
+  else                { grade = 'Keep Practicing';   msg = 'Check the Search tab to learn more.';emoji = '💪'; }
+
+  document.getElementById('go-emoji').textContent   = emoji;
+  document.getElementById('go-grade').textContent   = grade;
+  document.getElementById('go-msg').textContent     = msg;
+  document.getElementById('go-correct').textContent = gScore;
+  document.getElementById('go-wrong').textContent   = gWrong;
+  document.getElementById('go-pct').textContent     = pct + '%';
+
+  const missedSec = document.getElementById('go-missed-section');
+  if (gMissed.length) {
+    missedSec.style.display = '';
+    document.getElementById('go-missed-list').innerHTML = gMissed.map(m =>
+      `<div class="missed-item">
+        <div class="missed-item__q">${m.icon} ${m.name}</div>
+        <div class="missed-item__yours">Your answer: ${cap(m.yours)}</div>
+        <div class="missed-item__correct">✓ Correct: ${cap(m.right)}</div>
+      </div>`
+    ).join('');
+  } else {
+    missedSec.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════════════════
+let _searchFilter = 'all', _searchDebounce;
+
+function setFilter(f, btn) {
+  _searchFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  fetchAndRender();
+}
+
+function onSearch() {
+  clearTimeout(_searchDebounce);
+  _searchDebounce = setTimeout(fetchAndRender, 200);
+}
+
+async function fetchAndRender() {
+  const q   = document.getElementById('search-input').value.trim();
+  const url = new URL('/api/items', window.location.origin);
+  if (q)                        url.searchParams.set('q', q);
+  if (_searchFilter !== 'all')  url.searchParams.set('category', _searchFilter);
+
+  document.getElementById('items-grid').innerHTML = '<div class="loading">Searching…</div>';
+
+  const res   = await fetch(url);
+  const items = await res.json();
+
+  document.getElementById('items-count').textContent =
+    items.length + ' item' + (items.length !== 1 ? 's' : '') + ' found';
+
+  if (!items.length) {
+    document.getElementById('items-grid').innerHTML =
+      '<div class="no-results"><span class="no-results__icon">🤔</span>No items found. Try a different search.</div>';
+    return;
+  }
+
+  document.getElementById('items-grid').innerHTML = items.map(item => `
+    <div class="item-card item-card--${item.category}">
+      <span class="item-card__icon">${item.icon}</span>
+      <div class="item-card__name">${item.name}</div>
+      <span class="item-badge item-badge--${item.category}">${item.category_name}</span>
+      <div class="item-card__tip">${item.tip}</div>
+      ${item.campus_note ? `<div class="item-card__campus-note">📍 ${item.campus_note}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+const CAT_LABELS = { recycle: 'Recycling', compost: 'Compost', landfill: 'Landfill', hazard: 'Hazardous' };
+function cap(s) { return CAT_LABELS[s] || (s.charAt(0).toUpperCase() + s.slice(1)); }
+</script>
+
+</body>
+</html>
